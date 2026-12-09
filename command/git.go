@@ -85,13 +85,18 @@ func getSubmodules() Submodules {
 func initProject(submodule Submodules) (err error) {
 	for _, item := range submodule.Items {
 		fullPath := fmt.Sprintf("%s/%s", submodule.Path, item.Path)
+		if _, err := os.Stat(fullPath); err == nil {
+			fmt.Printf("%s:> 跳过\n", item.Path)
+			continue
+		}
 		parent := filepath.Dir(fullPath)
 		lastFolder := filepath.Base(fullPath)
 		output, err := utils.RunCMD(fmt.Sprintf("cd %s && git clone %s %s && cd %s && git checkout %s", parent, item.URL, lastFolder, lastFolder,item.Branch))
 		if err != nil {
-			log.Fatal(err)
+			fmt.Printf("%s:> %s\n", item.Path, err)
+			continue
 		}
-		fmt.Println(output)
+		fmt.Printf("%s:> %s\n", item.Path, output)
 	}
 
 	return
